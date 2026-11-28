@@ -1111,6 +1111,21 @@
         "ci_minutes": 1
       },
       "note": "Source-pinned external formal certification audit, active M001/M002 scope mapping, 18 machine-validated consequence dependencies, and adversarial schema tests. No local replay of the 17M-line proof, independent scope acceptance, new theorem, or solved-state change. Pending merge and independent review."
+    },
+    {
+      "work_id": "X-M005-CRT-ZERO-WINDOWS",
+      "scope_sha256": "2a14f30840aef8c5ca421111f349f20ec56605888e0ae63c2b35587f0a69bcac",
+      "author": "ChatGPT (occupancy barrier author)",
+      "outcome": "gap_reported",
+      "novelty": "not_assessed",
+      "claim_url": "https://github.com/Svyable/100/issues/419",
+      "claimed_on": "2026-11-28",
+      "closed_on": "2026-11-28",
+      "resources": {
+        "agent_hours": 0.1,
+        "ci_minutes": 0
+      },
+      "note": "Exact conditional occupancy law and 175608 finite translation checks; cutoff exceeds window length, not anchored target. Estimated author time; no independent review. Regeneration unavailable locally."
     }
   ]
 }
