@@ -1111,6 +1111,21 @@
         "ci_minutes": 1
       },
       "note": "Source-pinned external formal certification audit, active M001/M002 scope mapping, 18 machine-validated consequence dependencies, and adversarial schema tests. No local replay of the 17M-line proof, independent scope acceptance, new theorem, or solved-state change. Pending merge and independent review."
+    },
+    {
+      "work_id": "X-REGEN-DIAGNOSTIC",
+      "scope_sha256": "5f096716d8f8a817aa94e1cda4ba00e05d134b76ac53604f88a265cb8c1524f1",
+      "author": "ChatGPT (regeneration diagnostic implementation)",
+      "outcome": "merged_pending_review",
+      "novelty": "known_or_reproduction",
+      "claim_url": "https://github.com/Svyable/100/issues/439",
+      "pr_url": "https://github.com/Svyable/100/pull/440",
+      "claimed_on": "2026-11-29",
+      "closed_on": "2026-11-29",
+      "resources": {
+        "agent_hours": 0.15
+      },
+      "note": "Approximate author-side effort across implementation and integration; GitHub Actions at initial head ran 1059 tests successfully, including isolated Git clean, drift, error and partial-error fixtures. Record effective upon merge; infrastructure, no new theorem or independent review."
     }
   ]
 }
