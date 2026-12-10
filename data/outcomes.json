@@ -1111,6 +1111,21 @@
         "ci_minutes": 1
       },
       "note": "Source-pinned external formal certification audit, active M001/M002 scope mapping, 18 machine-validated consequence dependencies, and adversarial schema tests. No local replay of the 17M-line proof, independent scope acceptance, new theorem, or solved-state change. Pending merge and independent review."
+    },
+    {
+      "work_id": "X-M005-INTERFERENCE",
+      "scope_sha256": "9ce8d8dcc4cbd4261d9e0e870d45a337f2a4ae1e55d01c6db78616aa598bf8be",
+      "author": "ChatGPT (centered sieve audit author)",
+      "outcome": "gap_reported",
+      "novelty": "not_assessed",
+      "claim_url": "https://github.com/Svyable/100/issues/417",
+      "claimed_on": "2026-11-28",
+      "closed_on": "2026-11-28",
+      "resources": {
+        "agent_hours": 0.15,
+        "ci_minutes": 0
+      },
+      "note": "Estimated author-side time; exact low-modulus estimate and translated-window covariance; 1111000 pointwise, 2558 lag and 25 window checks. Anchored high-modulus bound open; no novelty, Lean, or independent acceptance. Regeneration not run locally; pending integration."
     }
   ]
 }
