@@ -1,0 +1,27 @@
+name: Regeneration diagnostics
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  regeneration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Capture reproducible drift (does not replace portfolio validation)
+        id: regen
+        run: bash scripts/regen_diagnostic.sh "$RUNNER_TEMP/regen-diagnostic"
+      - name: Upload diagnostic against checkout SHA
+        if: failure() && steps.regen.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: regeneration-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/regen-diagnostic/
+          retention-days: 7
+          if-no-files-found: error
