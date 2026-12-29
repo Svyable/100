@@ -28,15 +28,7 @@ jobs:
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
           for m in Theta Hub Floating Three Parity Target Carrier Column; do
-            if ! lean -DwarningAsError=true -o "$m.olean" "$m.lean"; then
-              if test -f Three.olean; then
-                printf 'import Three\nimport Mathlib.Analysis.Real.Sqrt\n' > All.lean
-                cat Parity.lean >> All.lean
-                for s in Target Carrier Column; do grep -v '^import ' "$s.lean" >> All.lean; done
-                lean -DwarningAsError=true All.lean
-              fi
-              exit 1
-            fi
+            lean -DwarningAsError=true -o "$m.olean" "$m.lean"
           done
           lean --run FreshCube.lean Parity Target Carrier Column
       - name: Empty environment replay

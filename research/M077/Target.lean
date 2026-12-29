@@ -130,8 +130,7 @@ lemma fanStep (n : ℕ) (T : Sim I) (h : ok T) (m : #T = n+2) :
     have same : d (fan n) (bar T) = d (fan n) T := by
       apply add_left_cancel (a := d (fan n) T)
       rw [z,twice]
-    rw [fan,fan]
-    by_cases a : side T <;> simp [(tips e).2.2.2,a,same]
+    by_cases a : side T <;> simp [fan,(tips e).2.2.2,a,same]
 
 end
 end Cube
