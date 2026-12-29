@@ -17,7 +17,7 @@ namespace Corner
 
 lemma branchScan (f : ℕ → Bool) (n i : ℕ)
     (h : scan f n (2*i) = true) (g : scan f n (2*i+1) = true) :
-    scan f (n+1) i = true := by rw [scan,h,g]
+    scan f (n+1) i = true := by rw [scan,h,g]; rfl
 
 set_option maxRecDepth 8192
 set_option maxHeartbeats 8000000
@@ -60,7 +60,7 @@ theorem witness : sample.Cert 10000000 floorN :=
 
 theorem interval (r : ℝ) (h : Works r) : (19991034:ℝ)/10000000 ≤ r := by
   have g := sample.lower witness h
-  norm_num [floorN] at g
+  norm_num [floorN] at g ⊢
   exact g
 end Corner
 #print axioms Corner.witness
