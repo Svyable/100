@@ -1,0 +1,37 @@
+name: Three-sparse signing
+on:
+  push:
+    branches: [research/three-sparse-signing]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: research/M077
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Lean 4.36.0
+        run: |
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst | tar --zstd -x -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib and targeted cache
+        run: |
+          lean --version
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          lake exe cache get Mathlib.Tactic.Abel Mathlib.Tactic.Linarith Mathlib.Algebra.Order.Ring.Abs Mathlib.Algebra.Group.Prod Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.LinearAlgebra.Dimension.Finite Mathlib.Combinatorics.Hall.Finite Mathlib.Basic.Real.Basic Mathlib.Tactic.FieldSimp
+      - name: Compile and replay
+        run: |
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          for m in Theta Hub Floating Three; do
+            lean -DwarningAsError=true -o "$m.olean" "$m.lean"
+          done
+          lean --run FreshThree.lean Three
+      - name: Empty kernel replay
+        run: |
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          lean --run FreshThree.lean --fresh
