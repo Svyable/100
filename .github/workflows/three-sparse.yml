@@ -27,10 +27,10 @@ jobs:
       - name: Compile and replay
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
-          for m in Theta Hub Floating Three; do
+          for m in Theta Hub Floating Three Sweep; do
             lean -DwarningAsError=true -o "$m.olean" "$m.lean"
           done
-          lean --run FreshThree.lean Three
+          lean --run FreshThree.lean Three Sweep
       - name: Empty kernel replay
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
