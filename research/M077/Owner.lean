@@ -72,7 +72,7 @@ variable [DecidableEq J]
 def put (A : I → J → ℝ) (j : J) (v : I → ℝ) (i : I) (l : J) :=
   if l = j then v i else A i l
 
-omit [Fintype I] in
+omit [Fintype I] [DecidableEq J] in
 lemma changeLoad {j : J} {B : I → J → ℝ} {y z : J → ℝ}
     (m : ∀ r l, l ≠ j → B r l * z l = A r l * y l) (i : I) :
     load B z i = load A y i + (B i j*z j - A i j*y j) := by
@@ -105,6 +105,7 @@ variable [DecidableEq I]
 def merge (A : I → J → ℝ) (i : I) (j k : J) (s : ℝ) :=
   put (put A k 0) j (fun r => if r = i then 0 else A r j + s*A r k)
 
+omit [Fintype I] in
 lemma liftPair (i : I) (j k : J) (jk : j ≠ k) (s : ℝ)
     (hs : |s| = 1) (e : |A i j + s*A i k| = |A i j| - |A i k|)
     (b : |A i j| ≤ M i)
@@ -135,7 +136,8 @@ lemma liftPair (i : I) (j k : J) (jk : j ≠ k) (s : ℝ)
     rw [a]
     simpa [ri] using g
 
-/-- A light replacement column does not change ownership. -/
+/- A light replacement column does not change ownership. -/
+omit [Fintype J] in
 lemma addLight (i : I) (j k : J) (jk : j ≠ k) (v : I → ℝ)
     (sp : Floating.sparse A) (un : unique A t)
     (m : ∀ r l, |A r l| ≤ M r) (tm : ∀ r, t r ≤ M r)
@@ -291,7 +293,7 @@ omit [DecidableEq J] [DecidableEq I] in
 theorem unrestrictedBound (sp : Floating.sparse A) (u : unit A) {c : ℝ}
     (p : 0 ≤ c) (q : 2*c^2 = 1) :
     ∃ y : J → ℝ, (∀ j, |y j| = 1) ∧ ∀ i, |∑ j, A i j * y j| ≤ 1 + c := by
-  exact ownership (M := fun _ => 1) (fun _ => p) (fun _ => by dsimp; nlinarith)
+  exact ownership (M := fun _ => 1) (fun _ => p) (fun _ => by nlinarith)
     sp (unitUnique u p q) (unitOne u)
 
 /- A sharper heterogeneous certificate. A counterexample at 2c must

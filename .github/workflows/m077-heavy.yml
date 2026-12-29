@@ -28,7 +28,6 @@ jobs:
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
           for m in Theta Hub Floating Repair OneEdge Adaptive Owner; do
-            if [[ "$m" == Owner && ! -f Owner.lean ]]; then continue; fi
             sha256sum "$m.lean"
             lean -DwarningAsError=true -o "$m.olean" "$m.lean"
             lean --run Fresh.lean "$m"
@@ -41,3 +40,4 @@ jobs:
         run: |
           python3 test_round.py
           python3 test_paths.py
+          python3 test_owner.py
