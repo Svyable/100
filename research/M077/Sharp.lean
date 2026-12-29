@@ -38,11 +38,11 @@ lemma eraseOK (h : OK A c) (p : 0 ≤ c) (U : Finset J) :
     simpa [k] using h.sp j
   · intro i j
     by_cases k : j ∈ U
-    · simp [k] <;> linarith
+    · simp [k]; linarith
     simpa [k] using h.one i j
   · intro i r j n
     by_cases k : j ∈ U
-    · simp [k] <;> linarith
+    · simp [k]; linarith
     simpa [k] using h.two i r j n
 
 /-- Delete the only column touching i, then choose its sign at the other end. -/
@@ -391,7 +391,7 @@ theorem inductionStep (h : OK A c) (p : 0 ≤ c) (cv : covers S A) (ih : below S
         intro i j
         by_contra g
         exact empty ⟨i,mem_filter.mpr ⟨mem_univ _,j,g⟩⟩
-      exact ⟨fun _ => 1,fun _ => abs_one,fun i => by simp [load,z] <;> linarith⟩
+      exact ⟨fun _ => 1,fun _ => abs_one,fun i => by simp [load,z]; linarith⟩
     by_cases src : ∃ i ∈ D, free A c i
     · obtain ⟨i,hi,fr⟩ := src
       obtain ⟨j,a⟩ := (mem_filter.mp hi).2
