@@ -23,7 +23,7 @@ lemma be (T : Sim I) (a : L I) : bar (T.erase a) = (bar T).erase (opp a) := by
   ext b
   have e : opp b = a ↔ b = opp a := by
     constructor <;> intro h <;> simpa using congrArg opp h
-  simp [e]
+  simp [ne_eq,e]
 def ok (T : Sim I) : Prop := ∀ a ∈ T, opp a ∉ T
 lemma okSub {T U : Sim I} (h : ok T) (e : U ⊆ T) : ok U :=
   fun a ha g => h a (e ha) (e g)
@@ -60,6 +60,7 @@ lemma homotopy (a : L I) (f : Test I) :
 
 variable [Nonempty I]
 def pool (T : Sim I) := (T \ bar T) ∪ (bar T \ T)
+omit [Nonempty I] in
 lemma poolBar (T : Sim I) : pool (bar T) = pool T := by simp [pool,union_comm]
 def chooseL (P : Sim I) : L I :=
   if h : P.Nonempty then h.choose else (Classical.arbitrary I,true)

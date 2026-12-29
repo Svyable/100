@@ -27,6 +27,19 @@ jobs:
       - name: Compile and replay
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
-          for m in Parity Target; do
-            lean -DwarningAsError=true -o "$m.olean" "$m.lean"
+          for m in Theta Hub Floating Three Parity Target Carrier Column; do
+            if ! lean -DwarningAsError=true -o "$m.olean" "$m.lean"; then
+              if test -f Three.olean; then
+                echo 'import Three' > All.lean
+                cat Parity.lean >> All.lean
+                for s in Target Carrier Column; do grep -v '^import ' "$s.lean" >> All.lean; done
+                lean -DwarningAsError=true All.lean
+              fi
+              exit 1
+            fi
           done
+          lean --run FreshCube.lean Parity Target Carrier Column
+      - name: Empty environment replay
+        run: |
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          lean --run FreshCube.lean --fresh

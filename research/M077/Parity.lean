@@ -196,7 +196,6 @@ lemma dead (g : Co J) (p : Defect g) (ng : Normal g) : False := by
         dsimp only
         rw [nf' _ _ _ e,norm _ _ _ e,norm _ _ _ t,ND h norm _ _ _ e]
       intro S x m
-      dsimp only
       have low : ∀ a : Co J, (∀ T y, #T < n → a T y = 0) → D a S x = 0 := by
         intro a ha
         apply sum_eq_zero
