@@ -189,7 +189,8 @@ lemma flat_load (S : Finset J) (R : Finset I) (i : I) (hi : i ∈ R)
       have b : Cube.term (A i j) (s j) ≤ 0 :=
         le_of_not_gt fun u => mono ⟨h,j,m,u⟩
       rcases lt_or_gt_of_ne n with l|l
-      · cases w : s j <;> simp [f,Cube.term,flat,w,hi,m,n,not_lt.mpr l.le] at b ⊢ <;> linarith
+      · cases w : s j <;> simp [f,Cube.term,flat,w,hi,m,n,not_lt.mpr l.le] at b ⊢
+        linarith
       · cases w : s j <;> simp [f,Cube.term,flat,w,hi,m,n,l] at b ⊢ <;> linarith
     rw [sum_congr (show T = T from rfl) t,sum_const,c]
     norm_num
@@ -199,7 +200,8 @@ lemma flat_load (S : Finset J) (R : Finset I) (i : I) (hi : i ∈ R)
       have b : 0 ≤ Cube.term (A i j) (s j) := le_of_not_gt fun u => h ⟨j,m,u⟩
       rcases lt_or_gt_of_ne n with l|l
       · cases w : s j <;> simp [f,Cube.term,flat,w,hi,m,n,not_lt.mpr l.le] at b ⊢ <;> linarith
-      · cases w : s j <;> simp [f,Cube.term,flat,w,hi,m,n,l] at b ⊢ <;> linarith
+      · cases w : s j <;> simp [f,Cube.term,flat,w,hi,m,n,l] at b ⊢
+        linarith
     rw [sum_congr (show T = T from rfl) t,sum_const,c]
     norm_num
 
