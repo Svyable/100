@@ -28,10 +28,10 @@ jobs:
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
           for m in Theta Hub Floating Three Parity Target Carrier Column Four Mesh Verify Tile; do
-            lean -DwarningAsError=true -o "$m.olean" "$m.lean"
+            lean -j2 -DwarningAsError=true -o "$m.olean" "$m.lean"
           done
-          lean --run FreshFour.lean Four Mesh Verify Tile
+          lean -j2 --run FreshFour.lean Four Mesh Verify Tile
       - name: Empty environment replay
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
-          lean --run FreshFour.lean --fresh
+          lean -j2 --run FreshFour.lean --fresh

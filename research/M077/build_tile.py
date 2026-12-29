@@ -21,10 +21,10 @@ def opt(n):
  F=np.array([[ids[tuple(sorted((i+a,j+b)))] for a,b in [(0,0),(1,0),(1,1),(0,1)]] for i in range(m) for j in range(m)])
  deg=np.bincount(F.flatten())/4;deg[0]=1/3
  p=np.ones(len(vs))
- for k in range(100):
+ for k in range(19):
   w=p[F]; d=np.linalg.norm(w,axis=1);w/=d[:,None]
   r=np.bincount(F.flatten(),w.flatten())/deg
-  if max(r)-min(r)<1e-10:break
+  if max(r)-min(r)<1e-9:break
   H=((np.eye(4)-w[:,:,None]*w[:,None,:])/d[:,None,None]).flatten()
   M=sp.coo_matrix((H,(F.repeat(4,axis=1).flatten(),np.tile(F,(1,4)).flatten()))).tocsc()
   L=np.dot(p*deg,r)/np.dot(p,deg)

@@ -14,10 +14,49 @@ def floorN : ℕ := 19991034
 end Corner
 
 namespace Corner
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 80000000 in
-theorem witness : sample.Cert 10000000 floorN := by
-  apply checked sample 10000000 floorN 13 <;> decide +kernel
+
+lemma branchScan (f : ℕ → Bool) (n i : ℕ)
+    (h : scan f n (2*i) = true) (g : scan f n (2*i+1) = true) :
+    scan f (n+1) i = true := by rw [scan,h,g]
+
+set_option maxRecDepth 8192
+set_option maxHeartbeats 8000000
+theorem block0 : scan (valid sample 10000000 floorN) 8 0 = true := by decide +kernel
+theorem block1 : scan (valid sample 10000000 floorN) 8 1 = true := by decide +kernel
+theorem block2 : scan (valid sample 10000000 floorN) 8 2 = true := by decide +kernel
+theorem block3 : scan (valid sample 10000000 floorN) 8 3 = true := by decide +kernel
+theorem block4 : scan (valid sample 10000000 floorN) 8 4 = true := by decide +kernel
+theorem block5 : scan (valid sample 10000000 floorN) 8 5 = true := by decide +kernel
+theorem block6 : scan (valid sample 10000000 floorN) 8 6 = true := by decide +kernel
+theorem block7 : scan (valid sample 10000000 floorN) 8 7 = true := by decide +kernel
+theorem block8 : scan (valid sample 10000000 floorN) 8 8 = true := by decide +kernel
+theorem block9 : scan (valid sample 10000000 floorN) 8 9 = true := by decide +kernel
+theorem block10 : scan (valid sample 10000000 floorN) 8 10 = true := by decide +kernel
+theorem block11 : scan (valid sample 10000000 floorN) 8 11 = true := by decide +kernel
+theorem block12 : scan (valid sample 10000000 floorN) 8 12 = true := by decide +kernel
+theorem block13 : scan (valid sample 10000000 floorN) 8 13 = true := by decide +kernel
+theorem block14 : scan (valid sample 10000000 floorN) 8 14 = true := by decide +kernel
+theorem block15 : scan (valid sample 10000000 floorN) 8 15 = true := by decide +kernel
+theorem block16 : scan (valid sample 10000000 floorN) 8 16 = true := by decide +kernel
+theorem block17 : scan (valid sample 10000000 floorN) 8 17 = true := by decide +kernel
+theorem block18 : scan (valid sample 10000000 floorN) 8 18 = true := by decide +kernel
+theorem block19 : scan (valid sample 10000000 floorN) 8 19 = true := by decide +kernel
+theorem block20 : scan (valid sample 10000000 floorN) 8 20 = true := by decide +kernel
+theorem block21 : scan (valid sample 10000000 floorN) 8 21 = true := by decide +kernel
+theorem block22 : scan (valid sample 10000000 floorN) 8 22 = true := by decide +kernel
+theorem block23 : scan (valid sample 10000000 floorN) 8 23 = true := by decide +kernel
+theorem block24 : scan (valid sample 10000000 floorN) 8 24 = true := by decide +kernel
+theorem block25 : scan (valid sample 10000000 floorN) 8 25 = true := by decide +kernel
+theorem block26 : scan (valid sample 10000000 floorN) 8 26 = true := by decide +kernel
+theorem block27 : scan (valid sample 10000000 floorN) 8 27 = true := by decide +kernel
+theorem block28 : scan (valid sample 10000000 floorN) 8 28 = true := by decide +kernel
+theorem block29 : scan (valid sample 10000000 floorN) 8 29 = true := by decide +kernel
+theorem block30 : scan (valid sample 10000000 floorN) 8 30 = true := by decide +kernel
+theorem block31 : scan (valid sample 10000000 floorN) 8 31 = true := by decide +kernel
+
+theorem witness : sample.Cert 10000000 floorN :=
+  checked sample 10000000 floorN 13 (by decide) (by decide) (by decide) (by decide +kernel)
+    (branchScan _ 12 0 (branchScan _ 11 0 (branchScan _ 10 0 (branchScan _ 9 0 (branchScan _ 8 0 block0 block1) (branchScan _ 8 1 block2 block3)) (branchScan _ 9 1 (branchScan _ 8 2 block4 block5) (branchScan _ 8 3 block6 block7))) (branchScan _ 10 1 (branchScan _ 9 2 (branchScan _ 8 4 block8 block9) (branchScan _ 8 5 block10 block11)) (branchScan _ 9 3 (branchScan _ 8 6 block12 block13) (branchScan _ 8 7 block14 block15)))) (branchScan _ 11 1 (branchScan _ 10 2 (branchScan _ 9 4 (branchScan _ 8 8 block16 block17) (branchScan _ 8 9 block18 block19)) (branchScan _ 9 5 (branchScan _ 8 10 block20 block21) (branchScan _ 8 11 block22 block23))) (branchScan _ 10 3 (branchScan _ 9 6 (branchScan _ 8 12 block24 block25) (branchScan _ 8 13 block26 block27)) (branchScan _ 9 7 (branchScan _ 8 14 block28 block29) (branchScan _ 8 15 block30 block31)))))
 
 theorem interval (r : ℝ) (h : Works r) : (19991034:ℝ)/10000000 ≤ r := by
   have g := sample.lower witness h
