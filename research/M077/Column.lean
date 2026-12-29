@@ -1,5 +1,6 @@
 import Carrier
 import Three
+import Mathlib.Analysis.Real.Sqrt
 namespace Cube
 open Finset Function
 noncomputable section
@@ -70,7 +71,7 @@ theorem absoluteColumn (pos : 0 ≤ B) (col : ∀ j, ∑ i, |A i j| ≤ B) :
   case neg => exact ⟨fun _ => true,fun i => (hI ⟨i⟩).elim⟩
   by_cases hJ : Nonempty J
   case neg =>
-    haveI : IsEmpty J := not_nonempty_iff.mp hJ
+    have : IsEmpty J := not_nonempty_iff.mp hJ
     exact ⟨fun _ => true,fun i => by simpa [load] using pos⟩
   by_contra! h
   apply (noCover (I := I) (J := J)).false
@@ -127,8 +128,39 @@ theorem threeSparse (pos : 0 ≤ B) (sq : B^2 = 3)
     ∃ x : J → Bool, ∀ i, |∑ j, (if x j then A i j else -A i j)| ≤ B :=
   absoluteColumn A B pos fun j => Three.budget B (fun i => A i j) pos sq (sparse j) (norm j)
 
+/-- A constant works for every order and every three-sparse matrix precisely
+when it is at least the positive square root of three. -/
+theorem sharp (R : ℝ) :
+    (∀ (X Y : Type) [Fintype X] [Fintype Y] (M : X → Y → ℝ),
+      (∀ j, #{i | M i j ≠ 0} ≤ 3) →
+      (∀ j, ∑ i, (M i j)^2 ≤ 1) →
+      ∃ s : Y → Bool, ∀ i, |∑ j, (if s j then M i j else -M i j)| ≤ R) ↔
+    Real.sqrt 3 ≤ R := by
+  let b := Real.sqrt 3
+  have p : 0 ≤ b := Real.sqrt_nonneg _
+  have e : b^2 = 3 := Real.sq_sqrt (by norm_num)
+  constructor
+  · intro h
+    obtain ⟨s,v⟩ := h (Fin 7) (Fin 7) (Three.plane b)
+      (fun j => (Three.planeUnit b e j).1) (fun j => (Three.planeUnit b e j).2.le)
+    let y := fun j => if s j then (1 : ℝ) else -1
+    obtain ⟨i,q⟩ := Three.planeLower b p y (by intro j; unfold y; split <;> simp)
+    have a : ∑ j, Three.plane b i j*y j =
+        ∑ j, (if s j then Three.plane b i j else -Three.plane b i j) := by
+      apply sum_congr rfl
+      intro j _
+      unfold y
+      split <;> simp
+    rw [a] at q
+    exact q.symm.trans_le (v i)
+  · intro h X Y _ _ M sp u
+    obtain ⟨s,v⟩ := threeSparse M b p e sp u
+    exact ⟨s,fun i => (v i).trans h⟩
+
 end
 end Cube
 #print axioms Cube.noCover
 #print axioms Cube.absoluteColumn
 #print axioms Cube.threeSparse
+
+#print axioms Cube.sharp

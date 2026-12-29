@@ -54,7 +54,7 @@ lemma cz (n : ℕ) : C c n (fun _ => 0) = fun _ _ => 0 := by
 lemma chain (n : ℕ) (f : Test I) (S : Finset J) (x : J → Bool) (m : #S = n+1) :
     C c (n+1) (d f) S x = D (C c n f) S x := by
   induction n using Nat.strong_induction_on generalizing S x f with
-  | h n ih =>
+  | ind n ih =>
     rw [C]
     let a := tip (c.lab S x)
     suffices e : D (C c n (d (cone a f))) S x = 0 by
@@ -135,7 +135,6 @@ lemma reflects (n : ℕ) (f : Test I) (S : Finset J) (x : J → Bool) (m : #S = 
     rw [C,C,c.mirror,(tips sym).2.2.1,← Drev]
     apply localD
     intro j hj b
-    dsimp only
     rw [ih _ _ _ (by rw [card_erase_of_mem hj]; omega)]
     have h : ∀ a : L I, (fun T => cone (opp a) f (bar T)) = cone a (fun T => f (bar T)) := by
       intro a
@@ -145,6 +144,7 @@ lemma reflects (n : ℕ) (f : Test I) (S : Finset J) (x : J → Bool) (m : #S = 
     rw [h]
 
 variable [Fintype J] [Nonempty J]
+set_option maxHeartbeats 1200000 in
 theorem noCover : IsEmpty (Cover I J) := by
   constructor
   intro r
@@ -161,7 +161,13 @@ theorem noCover : IsEmpty (Cover I J) := by
       have u := (bm (tip (r.lab ∅ x)) {tip (r.lab ∅ x)}).mp
         (by rw [← h]; simp)
       exact (tips (r.base x)).2.1 (by rw [mem_singleton.mp u]; exact (tips (r.base x)).1)
-    simpa [g,C,D,r.mirror,t,bar] using fan0 _ a
+    have z : D g ∅ x = 0 := by simp [D]
+    rw [z,zero_add,ite_eq_left rfl]
+    unfold g
+    rw [card_empty,C,C,r.mirror,t]
+    have y := fan0 _ a
+    rw [bar,image_singleton] at y
+    exact y
   have pos := card_pos.mpr (nonempty_iff_ne_empty.mpr s)
   let n := #S - 1
   have m : #S = n+1 := by unfold n; omega

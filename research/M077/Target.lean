@@ -25,6 +25,7 @@ lemma be (T : Sim I) (a : L I) : bar (T.erase a) = (bar T).erase (opp a) := by
     constructor <;> intro h <;> simpa using congrArg opp h
   simp [ne_eq,e]
 def ok (T : Sim I) : Prop := ∀ a ∈ T, opp a ∉ T
+omit [DecidableEq I] in
 lemma okSub {T U : Sim I} (h : ok T) (e : U ⊆ T) : ok U :=
   fun a ha g => h a (e ha) (e g)
 lemma dis {T : Sim I} (h : ok T) (m : T.Nonempty) : T ≠ bar T := by
@@ -105,7 +106,7 @@ lemma fanStep (n : ℕ) (T : Sim I) (h : ok T) (m : #T = n+2) :
     fan (n+1) T + fan (n+1) (bar T) = d (fan n) T := by
   classical
   induction n using Nat.strong_induction_on generalizing T with
-  | h n ih =>
+  | ind n ih =>
     have e := dis h (card_pos.mp (by omega))
     have z : d (fan n) T + d (fan n) (bar T) = 0 := by
       rw [db]
