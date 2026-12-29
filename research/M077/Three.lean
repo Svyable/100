@@ -50,6 +50,7 @@ lemma direction (S : Finset J) (small : #(live A B S) < #S) :
   simpa [v,c,mul_comm] using e
 
 
+omit [Fintype J] in
 lemma mixed (S : Finset J) (f : J → ℝ) (z : ∑ j ∈ S, f j = 0)
     (n : ∃ j ∈ S, f j ≠ 0) : ∃ j ∈ S, f j < 0 := by
   by_contra! h
@@ -104,6 +105,127 @@ theorem cancel (nonneg : 0 ≤ B) (col : ∀ j, ∑ i, |A i j| ≤ B) (S : Finse
       exact ⟨⟨j,sub.1 hj,by simpa [y,(mem_filter.mp hj).2] using a⟩,
         ⟨l,sub.1 hl,by simpa [y,(mem_filter.mp hl).2] using b⟩⟩
 
+def core (a : J → ℝ) (b : ℝ) (j : J) :=
+  if (∑ k, |a k|) ≤ b + 2*|a j| then a j else 0
+
+def Tail (a : J → ℝ) (b : ℝ) :=
+  ∀ j k, j ≠ k → a j ≠ 0 → a k ≠ 0 → (∑ l, |a l|) ≤ b + |a j| + |a k|
+
+lemma retain (a : J → ℝ) (t : Tail a B) (big : B < ∑ j, |a j|) :
+    B < ∑ j, |core a B j| := by
+  classical
+  by_cases h : ∀ j, core a B j = a j
+  · simpa only [h] using big
+  push Not at h
+  obtain ⟨j,hj⟩ := h
+  have bad : B + 2*|a j| < ∑ k, |a k| := lt_of_not_ge fun g => hj (if_pos g)
+  have nj : a j ≠ 0 := by intro e; apply hj; simp [core,e]
+  have eq : ∀ k ∈ univ.erase j, core a B k = a k := by
+    intro k hk
+    by_cases e : a k = 0
+    · simp [core,e]
+    exact if_pos (by linarith [t k j (mem_erase.mp hk).1 e nj])
+  have m : ∑ k ∈ univ.erase j, |core a B k| = ∑ k ∈ univ.erase j, |a k| :=
+    sum_congr rfl fun k hk => congrArg abs (eq k hk)
+  have q := add_sum_erase univ (fun k => |a k|) (mem_univ j)
+  have z := add_sum_erase univ (fun k => |core a B k|) (mem_univ j)
+  linarith [abs_nonneg (core a B j),abs_nonneg (a j)]
+
+lemma boundOne (a y : J → ℝ) (hy : ∀ j, |y j| = 1)
+    (n : ∃ j, core a B j*y j < 0) : ∑ j, a j*y j ≤ B := by
+  classical
+  obtain ⟨j,hj⟩ := n
+  unfold core at hj
+  split at hj
+  next e =>
+    have p : |a j| = -(a j*y j) := by
+      rw [← abs_of_neg hj,abs_mul,hy,mul_one]
+    have q := add_sum_erase univ (fun k => a k*y k) (mem_univ j)
+    have z := add_sum_erase univ (fun k => |a k|) (mem_univ j)
+    have m : ∑ k ∈ univ.erase j, a k*y k ≤ ∑ k ∈ univ.erase j, |a k| := by
+      apply sum_le_sum
+      intro k _
+      exact (le_abs_self _).trans (by rw [abs_mul,hy,mul_one])
+    linarith
+  next => simp at hj
+
+theorem signing (pos : 0 ≤ B) (col : ∀ j, ∑ i, |A i j| ≤ B)
+    (tail : ∀ i, Tail (A i) B) :
+    ∃ y : J → ℝ, (∀ j, |y j| = 1) ∧ ∀ i, |∑ j, A i j*y j| ≤ B := by
+  let C := fun i => core (A i) B
+  have c : ∀ j, ∑ i, |C i j| ≤ B := by
+    intro j
+    apply le_trans _ (col j)
+    apply sum_le_sum
+    intro i _
+    unfold C core
+    split <;> simp
+  obtain ⟨y,hy,g⟩ := cancel C B pos c univ
+  refine ⟨y,hy,fun i => ?_⟩
+  by_cases e : (∑ j, |A i j|) ≤ B
+  · apply (abs_sum_le_sum_abs _ _).trans
+    simp only [abs_mul,hy,mul_one]; exact e
+  obtain ⟨⟨j,_,a⟩,⟨k,_,b⟩⟩ := g i (mem_filter.mpr ⟨mem_univ _,retain B _ (tail i) (lt_of_not_ge e)⟩)
+  refine abs_le.mpr ⟨?_,boundOne B _ y hy ⟨j,a⟩⟩
+  have p := boundOne B (A i) (fun r => -y r) (by intro r; simp [hy])
+    ⟨k,by rw [mul_neg]; exact neg_neg_of_pos b⟩
+  simp only [mul_neg,sum_neg_distrib] at p
+  linarith
+
+lemma short (a : J → ℝ) (pos : 0 ≤ B) (one : ∀ j, |a j| ≤ B)
+    (sp : #{j | a j ≠ 0} ≤ 3) : Tail a B := by
+  classical
+  intro j k n hj hk
+  let S := univ.filter fun r => a r ≠ 0
+  have jS : j ∈ S := mem_filter.mpr ⟨mem_univ _,hj⟩
+  have kS : k ∈ S.erase j := mem_erase.mpr ⟨Ne.symm n,mem_filter.mpr ⟨mem_univ _,hk⟩⟩
+  have count : #((S.erase j).erase k) ≤ 1 := by
+    rw [card_erase_of_mem kS,card_erase_of_mem jS]
+    change #S ≤ 3 at sp
+    omega
+  have e : ∑ r ∈ S, |a r| = ∑ r, |a r| := by
+    apply sum_subset (subset_univ _)
+    intro r hr h
+    exact abs_eq_zero.mpr (by by_contra g; exact h (mem_filter.mpr ⟨hr,g⟩))
+  have m : ∑ r ∈ (S.erase j).erase k, |a r| ≤ B := by
+    calc
+      _ ≤ ∑ _r ∈ (S.erase j).erase k, B := sum_le_sum fun r _ => one r
+      _ = (#((S.erase j).erase k) : ℝ)*B := by simp
+      _ ≤ B := by simpa using mul_le_mul_of_nonneg_right (show (#((S.erase j).erase k) : ℝ) ≤ 1 by exact_mod_cast count) pos
+  linarith [add_sum_erase S (fun r => |a r|) jS,add_sum_erase (S.erase j) (fun r => |a r|) kS]
+
+lemma budget (a : I → ℝ) (pos : 0 ≤ B) (sq : B^2 = 3)
+    (sp : #{i | a i ≠ 0} ≤ 3) (unit : ∑ i, (a i)^2 ≤ 1) : ∑ i, |a i| ≤ B := by
+  let S := univ.filter fun i => a i ≠ 0
+  have e : ∑ i ∈ S, |a i| = ∑ i, |a i| := by
+    apply sum_subset (subset_univ _)
+    intro r hr h
+    exact abs_eq_zero.mpr (by by_contra g; exact h (mem_filter.mpr ⟨hr,g⟩))
+  have t : ∑ i ∈ S, (a i)^2 ≤ 1 :=
+    (sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => sq_nonneg _)).trans unit
+  have h : ∑ i ∈ S, 2*B*|a i| ≤ ∑ i ∈ S, (3*(a i)^2+1) := by
+    apply sum_le_sum
+    intro i _
+    have u := sq_nonneg (B*|a i|-1)
+    rw [sub_sq,mul_pow,sq_abs,sq] at u
+    linarith
+  rw [← mul_sum,e,sum_add_distrib,← mul_sum,sum_const,nsmul_eq_mul,mul_one] at h
+  have d : (#S : ℝ) ≤ 3 := by exact_mod_cast sp
+  by_contra! g
+  nlinarith [mul_lt_mul_of_pos_left g (show 0 < B by nlinarith)]
+
+theorem degreeThree (pos : 0 ≤ B) (sq : B^2 = 3)
+    (sp : ∀ j, #{i | A i j ≠ 0} ≤ 3) (unit : ∀ j, ∑ i, (A i j)^2 ≤ 1)
+    (rows : ∀ i, #{j | A i j ≠ 0} ≤ 3) :
+    ∃ y : J → ℝ, (∀ j, |y j| = 1) ∧ ∀ i, |∑ j, A i j*y j| ≤ B := by
+  have col := fun j => budget B (fun i => A i j) pos sq (sp j) (unit j)
+  apply signing A B pos col
+  intro i
+  exact short B _ pos (fun j => (single_le_sum (f := fun r => |A r j|)
+    (fun _ _ => abs_nonneg _) (mem_univ i)).trans (col j)) (rows i)
+
 end
 end Three
 #print axioms Three.cancel
+#print axioms Three.signing
+#print axioms Three.degreeThree
