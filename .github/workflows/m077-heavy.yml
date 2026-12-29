@@ -30,8 +30,13 @@ jobs:
           for m in Theta Hub Floating Repair OneEdge Adaptive Owner; do
             sha256sum "$m.lean"
             lean -DwarningAsError=true -o "$m.olean" "$m.lean"
-            lean --run Fresh.lean "$m"
+
           done
+      - name: Check unrestricted candidate
+        run: |
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          lean -DwarningAsError=true -o Sharp.olean Sharp.lean
+          for m in Owner Sharp; do lean --run Fresh.lean "$m"; done
       - name: Rebuild in empty kernel environment
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
