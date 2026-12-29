@@ -92,7 +92,7 @@ lemma outside (S : Finset J) (h : S ≠ univ) : nextJ S ∉ S := by
   next a => exact a.choose_spec
   next a => exact (a e).elim
 
-def path (J : Type) [DecidableEq J] [Nonempty J] : ℕ → Finset J
+def path (J : Type) [Fintype J] [DecidableEq J] [Nonempty J] : ℕ → Finset J
   | 0 => ∅
   | n+1 => insert (nextJ (path J n)) (path J n)
 
@@ -167,6 +167,7 @@ omit [Nonempty J] in
 lemma adjust (g h : Co J) (p : Defect g) :
     Defect (fun S x => g S x + (h S x + h S (rev x)) + D h S x) := by
   intro S x
+  dsimp only
   rw [Dadd,Dadd,Dadd,Drev,DD,rr]
   calc
     _ = (g S x + g S (rev x)) + D h S x + D h S (rev x) +
@@ -192,8 +193,10 @@ lemma dead (g : Co J) (p : Defect g) (ng : Normal g) : False := by
       refine ⟨_,adjust f h q,?_,?_⟩
       · intro S x y e
         have t : ∀ j, j ∉ S → rev x j = rev y j := fun j hj => by simp [rev,e j hj]
+        dsimp only
         rw [nf' _ _ _ e,norm _ _ _ e,norm _ _ _ t,ND h norm _ _ _ e]
       intro S x m
+      dsimp only
       have low : ∀ a : Co J, (∀ T y, #T < n → a T y = 0) → D a S x = 0 := by
         intro a ha
         apply sum_eq_zero
@@ -205,7 +208,9 @@ lemma dead (g : Co J) (p : Defect g) (ng : Normal g) : False := by
       · have u : S ≠ univ := by intro u; rw [u,card_univ] at a; omega
         have k := q S x
         rw [low f z,ite_eq_right u,add_zero] at k
-        cases b : x (nextJ S) <;> simp [h,a,rev,b,twice] at k ⊢ <;> assumption
+        cases b : x (nextJ S)
+        · simpa [h,a,rev,b] using k
+        · simp [h,a,rev,b,twice]
       simp [h,a,z S x (by omega)]
   obtain ⟨f,q,n,z⟩ := step _ le_rfl
   let x : J → Bool := fun _ => true
@@ -237,12 +242,14 @@ lemma obstruction (g : Co J) (ng : Normal g)
     · subst S
       have h : path J #(univ : Finset J) = univ := eq_of_subset_of_card_le
         (subset_univ _) (plen _ (card_le_univ _)).ge
-      simp [flag,h,twice]
+      rw [h]
+      simp [flag,add_assoc,twice]
     by_cases a : S = path J #S
     · have aa : (S = path J #S) = True := eq_true a
       cases e : x (nextJ S) <;> simp [flag,rev,e,u,aa]
     simp [flag,u,a]
   · intro S x y e
+    dsimp only
     rw [ng _ _ _ e,nf _ _ _ e]
 end
 end Cube

@@ -27,6 +27,6 @@ jobs:
       - name: Compile and replay
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
-          for m in Parity; do
+          for m in Parity Target; do
             lean -DwarningAsError=true -o "$m.olean" "$m.lean"
           done
