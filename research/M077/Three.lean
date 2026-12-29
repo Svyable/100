@@ -252,7 +252,11 @@ lemma mono (y : Fin 7 → Bool) :
 lemma planeUnit (sq : B^2 = 3) (j : Fin 7) :
     #{i | plane B i j ≠ 0} ≤ 3 ∧ ∑ i, (plane B i j)^2 = 1 := by
   have d : ∀ k : Fin 7, #{i | k ∈ line i} = 3 := by decide
-  have nz : B/3 ≠ 0 := by intro h; have : B = 0 := by linarith; rw [this] at sq; norm_num at sq
+  have nz : B/3 ≠ 0 := by
+    intro h
+    have e : B = 0 := by linarith
+    rw [e] at sq
+    norm_num at sq
   constructor
   · simpa [plane,nz] using (d j).le
   · have e : ∀ i, (plane B i j)^2 = if j ∈ line i then (B/3)^2 else 0 := by
@@ -389,7 +393,7 @@ theorem arbitrary (pos : 0 ≤ B) (sq : B^2 = 3)
     ∃ y : J → ℝ, (∀ j, |y j| = 1) ∧ ∀ i, |∑ j, A i j*y j| ≤ 2*B := by
   have col := fun j => budget B (fun i => A i j) pos sq (sp j) (unit j)
   obtain ⟨y,h,g⟩ := fractional A B pos col univ (fun _ => 0) (by simp)
-  exact ⟨y,fun j => h j (mem_univ _),fun i => by simpa [Floating.Floating.err] using g i⟩
+  exact ⟨y,fun j => h j (mem_univ _),fun i => by simpa [Floating.err] using g i⟩
 
 end
 end Three
