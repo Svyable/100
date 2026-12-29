@@ -36,7 +36,8 @@ jobs:
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
           lean -DwarningAsError=true -o Sharp.olean Sharp.lean
-          for m in Owner Sharp; do lean --run Fresh.lean "$m"; done
+          lean -DwarningAsError=true -o Check.olean Check.lean
+          for m in Owner Sharp Check; do lean --run Fresh.lean "$m"; done
       - name: Rebuild in empty kernel environment
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
@@ -46,3 +47,4 @@ jobs:
           python3 test_round.py
           python3 test_paths.py
           python3 test_owner.py
+          python3 test_sharp.py

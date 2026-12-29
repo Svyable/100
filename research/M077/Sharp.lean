@@ -28,6 +28,7 @@ def below (S : Finset J) (c : ℝ) (I : Type) [Fintype I] [DecidableEq I] :=
 
 variable {S : Finset J}
 
+omit [Fintype J] [DecidableEq I] in
 lemma eraseOK (h : OK A c) (p : 0 ≤ c) (U : Finset J) :
     OK (fun i j => if j ∈ U then 0 else A i j) c := by
   constructor
@@ -49,7 +50,10 @@ lemma leaf (h : OK A c) (p : 0 ≤ c) (cv : covers S A) (ih : below S c I)
     (i : I) (j : J) (a : A i j ≠ 0) (only : ∀ k, k ≠ j → A i k = 0) :
     solves A c := by
   let B := put A j 0
-  have hb : OK B c := by simpa [B,put] using eraseOK h p {j}
+  have eqB : B = fun i l => if l ∈ ({j} : Finset J) then 0 else A i l := by
+    funext x l
+    simp [B,put]
+  have hb : OK B c := by rw [eqB]; exact eraseOK h p {j}
   have cb : covers (S.erase j) B := by
     intro r k nz
     by_cases e : k = j
@@ -118,13 +122,13 @@ lemma contraction (h : OK A c) (p : 0 ≤ c) (cv : covers S A) (ih : below S c I
         by_cases uj : u = j
         · simpa [B,put,uj] using (show |v r| ≤ 2*c by linarith [l r])
         by_cases uk : u = k
-        · simp [B,put,uk,Ne.symm n] <;> linarith
+        · simp [B,put,uk,Ne.symm n]; linarith
         simpa [B,put,uk,uj] using h.one r u
       · intro r x u rx
         by_cases uj : u = j
         · simpa [B,put,uj] using (show |v r| + |v x| ≤ 2*c by linarith [l r,l x])
         by_cases uk : u = k
-        · simp [B,put,uk,Ne.symm n] <;> linarith
+        · simp [B,put,uk,Ne.symm n]; linarith
         simpa [B,put,uk,uj] using h.two r x u rx
     have cb : covers (S.erase k) B := by
       intro r u nz
@@ -194,6 +198,7 @@ lemma contraction (h : OK A c) (p : 0 ≤ c) (cv : covers S A) (ih : below S c I
       exact (card_union_le X Y).trans (Nat.add_le_add (remCount h.sp a) (remCount h.sp b))
 
 
+omit [Fintype I] [Fintype J] [DecidableEq J] in
 /-- In the absence of a source, following incoming heavy edges on the
 finite active set yields a permutation on a nonempty subset. -/
 lemma ringSet (D : Finset I) (ne : D.Nonempty)
@@ -232,6 +237,7 @@ lemma ringSet (D : Finset I) (ne : D.Nonempty)
   exact ⟨T,f,e,d,eq,card_image_iff.mp (congrArg Finset.card eq),
     fun i hi => (h i (sub hi)).2⟩
 
+omit [Fintype I] in
 /-- If a row is not a reset, its incoming sign is determined at a
 strictly smaller heavy magnitude. Ties always permit a reset. -/
 lemma propagate (T : Finset I) (f : I → I) (a b r : I → ℝ)
@@ -414,7 +420,7 @@ theorem inductionStep (h : OK A c) (p : 0 ≤ c) (cv : covers S A) (ih : below S
   by_cases n : r = i
   case neg => simpa [n] using g r
   subst r
-  rw [ite_true,add_zero]
+  simp only [ite_true,add_zero]
   by_cases nz : ∃ j, A i j ≠ 0
   · obtain ⟨j,a⟩ := nz
     unfold load

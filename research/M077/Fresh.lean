@@ -15,6 +15,6 @@ unsafe def main (args : List String) : IO Unit := do
     discard <| env.toKernelEnv.replay news
     IO.println s!"{name} replayed {mod.constNames.size}"
   if args.contains "--fresh" then
-    Lean.withImportModules #[{module := `Sharp}, {module := `Adaptive}] {} fun env => do
+    Lean.withImportModules #[{module := `Check}, {module := `Adaptive}] {} fun env => do
       discard <| (← mkEmptyEnvironment).toKernelEnv.replay env.constants.map₁
-      IO.println "Sharp and Adaptive (including Repair) fresh replay passed"
+      IO.println "Check (including Sharp) and Adaptive (including Repair) fresh replay passed"
