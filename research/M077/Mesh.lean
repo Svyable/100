@@ -160,7 +160,7 @@ lemma lower (h : G.Cert D N) {R' : ℝ} (u : Works R') : (N : ℝ) / D ≤ R' :=
   obtain ⟨i,q⟩ := G.aligned h s
   let b := G.signAt s (i,0)
   have e : ∑ j, (if s j then G.A D i j else -G.A D i j) =
-      spin b * (∑ k, (G.weight (i,k) : ℝ)) / D := by
+      (-spin b) * (∑ k, (G.weight (i,k) : ℝ)) / D := by
     calc
       _ = ∑ j, ∑ k, if G.addr (i,k) = j then G.entry D (i,k) * spin (s j) else 0 := by
         apply sum_congr rfl
@@ -181,7 +181,7 @@ lemma lower (h : G.Cert D N) {R' : ℝ} (u : Works R') : (N : ℝ) / D ≤ R' :=
         unfold entry signAt spin
         cases G.flip (i,k) <;> cases s (G.addr (i,k)) <;> simp <;> ring
   have d := g i
-  rw [e,abs_div,abs_mul,show |spin b| = 1 by cases b <;> simp [spin],one_mul,
+  rw [e,abs_div,abs_mul,abs_neg,show |spin b| = 1 by cases b <;> simp [spin],one_mul,
     abs_of_nonneg (sum_nonneg fun _ _ => Nat.cast_nonneg _),abs_of_nonneg (Nat.cast_nonneg D)] at d
   have r := h.floor i
   rw [tot] at r
