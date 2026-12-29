@@ -118,13 +118,13 @@ lemma retain (a : J → ℝ) (t : Tail a B) (big : B < ∑ j, |a j|) :
   · simpa only [h] using big
   push Not at h
   obtain ⟨j,hj⟩ := h
-  have bad : B + 2*|a j| < ∑ k, |a k| := lt_of_not_ge fun g => hj (if_pos g)
+  have bad : B + 2*|a j| < ∑ k, |a k| := lt_of_not_ge fun g => hj (ite_eq_left g)
   have nj : a j ≠ 0 := by intro e; apply hj; simp [core,e]
   have eq : ∀ k ∈ univ.erase j, core a B k = a k := by
     intro k hk
     by_cases e : a k = 0
     · simp [core,e]
-    exact if_pos (by linarith [t k j (mem_erase.mp hk).1 e nj])
+    exact ite_eq_left (by linarith [t k j (mem_erase.mp hk).1 e nj])
   have m : ∑ k ∈ univ.erase j, |core a B k| = ∑ k ∈ univ.erase j, |a k| :=
     sum_congr rfl fun k hk => congrArg abs (eq k hk)
   have q := add_sum_erase univ (fun k => |a k|) (mem_univ j)
@@ -224,8 +224,179 @@ theorem degreeThree (pos : 0 ≤ B) (sq : B^2 = 3)
   exact short B _ pos (fun j => (single_le_sum (f := fun r => |A r j|)
     (fun _ _ => abs_nonneg _) (mem_univ i)).trans (col j)) (rows i)
 
+/- Seven translates of {0,1,3} modulo seven. -/
+def line (i : Fin 7) : Finset (Fin 7) := {i,i+1,i+3}
+def plane (b : ℝ) (i j : Fin 7) : ℝ := if j ∈ line i then b/3 else 0
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+lemma mono (y : Fin 7 → Bool) :
+    ∃ i : Fin 7, y i = y (i+1) ∧ y (i+1) = y (i+3) := by
+  have d : ∀ a b c d e f g : Bool,
+    (a = b ∧ b = d) ∨
+    (b = c ∧ c = e) ∨
+    (c = d ∧ d = f) ∨
+    (d = e ∧ e = g) ∨
+    (e = f ∧ f = a) ∨
+    (f = g ∧ g = b) ∨
+    (g = a ∧ a = c) := by decide
+  rcases d (y 0) (y 1) (y 2) (y 3) (y 4) (y 5) (y 6) with h|h|h|h|h|h|h
+  · exact ⟨0,h⟩
+  · exact ⟨1,h⟩
+  · exact ⟨2,h⟩
+  · exact ⟨3,h⟩
+  · exact ⟨4,h⟩
+  · exact ⟨5,h⟩
+  · exact ⟨6,h⟩
+
+lemma planeUnit (sq : B^2 = 3) (j : Fin 7) :
+    #{i | plane B i j ≠ 0} ≤ 3 ∧ ∑ i, (plane B i j)^2 = 1 := by
+  have d : ∀ k : Fin 7, #{i | k ∈ line i} = 3 := by decide
+  have nz : B/3 ≠ 0 := by intro h; have : B = 0 := by linarith; rw [this] at sq; norm_num at sq
+  constructor
+  · simpa [plane,nz] using (d j).le
+  · have e : ∀ i, (plane B i j)^2 = if j ∈ line i then (B/3)^2 else 0 := by
+      intro i
+      unfold plane
+      split <;> simp
+    simp only [e,← sum_filter,sum_const,d,nsmul_eq_mul]
+    norm_num
+    nlinarith
+
+theorem planeLower (pos : 0 ≤ B) (y : Fin 7 → ℝ) (hy : ∀ j, |y j| = 1) :
+    ∃ i, |∑ j, plane B i j*y j| = B := by
+  obtain ⟨i,a,b⟩ := mono (fun j => decide (0 ≤ y j))
+  have eq : ∀ x z : Fin 7, decide (0 ≤ y x) = decide (0 ≤ y z) → y x = y z := by
+    intro x z h
+    have u := hy x
+    have v := hy z
+    by_cases p : 0 ≤ y x
+    · have q : 0 ≤ y z := of_decide_eq_true (h.symm.trans (decide_eq_true p))
+      rw [abs_of_nonneg p] at u
+      rw [abs_of_nonneg q] at v
+      exact u.trans v.symm
+    · have q : ¬ 0 ≤ y z := by intro g; exact p (of_decide_eq_true (h.trans (decide_eq_true g)))
+      rw [abs_of_nonpos (le_of_not_ge p)] at u
+      rw [abs_of_nonpos (le_of_not_ge q)] at v
+      linarith
+  have m : ∀ j ∈ line i, y j = y i := by
+    intro j hj
+    simp only [line,mem_insert,mem_singleton] at hj
+    rcases hj with rfl|rfl|rfl
+    · rfl
+    · exact (eq _ _ a).symm
+    · exact (eq _ _ (a.trans b)).symm
+  have size : ∀ k, #(line k) = 3 := by decide
+  refine ⟨i,?_⟩
+  have e : ∑ j, plane B i j*y j = B*y i := by
+    simp only [plane,ite_mul,zero_mul,← sum_filter,filter_mem_eq_inter,univ_inter]
+    rw [sum_congr rfl (g := fun _ => B/3*y i) (fun j hj => by rw [m j hj]),sum_const,size,nsmul_eq_mul]
+    ring
+  rw [e,abs_mul,hy,mul_one,abs_of_nonneg pos]
+
+/-- Two heavy pivots 3/5 with disjoint residual pairs of magnitude 14/25.
+Either relative sign leaves the same four absolute values. -/
+theorem obstruction (s : ℝ) (h : |s| = 1) :
+    (3/5 : ℝ)^2 + 2*(14/25 : ℝ)^2 ≤ 1 ∧
+    (1:ℝ) < 3*(3/5 : ℝ)^2 ∧
+    1 < 2*(14/25 : ℝ)^2 + 2*(s*(14/25))^2 := by
+  have u : s^2 = 1 := by rw [← sq_abs,h,one_pow]
+  rw [mul_pow,u]
+  norm_num
+
+omit [Fintype J] in
+lemma move (S : Finset J) (small : #(live A B S) < #S)
+    (x : J → ℝ) (hx : ∀ j ∈ S, |x j| < 1) :
+    ∃ y : J → ℝ, (∀ j ∈ S, |y j| ≤ 1) ∧ (∃ j ∈ S, |y j| = 1) ∧
+      ∀ i ∈ live A B S, ∑ j ∈ S, A i j * (y j - x j) = 0 := by
+  obtain ⟨v,⟨j,hj,n⟩,q⟩ := direction A B S small
+  obtain ⟨k,hk,m⟩ := exists_min_image (S.filter fun i => v i ≠ 0)
+    (fun i => Floating.stop (x i) (v i)) ⟨j,mem_filter.mpr ⟨hj,n⟩⟩
+  obtain ⟨a,b⟩ := mem_filter.mp hk
+  obtain ⟨p,d,_⟩ := Floating.stop_rule (hx k a) b
+  let t := Floating.stop (x k) (v k)
+  refine ⟨fun i => x i + t * v i,?_,⟨k,a,d⟩,?_⟩
+  · intro i hi
+    by_cases e : v i = 0
+    · simpa [e] using (hx i hi).le
+    · exact (Floating.stop_rule (hx i hi) e).2.2 t p.le (m i (mem_filter.mpr ⟨hi,e⟩))
+  · intro i hi
+    calc
+      _ = t * ∑ j ∈ S, A i j * v j := by
+        rw [mul_sum]
+        apply sum_congr rfl
+        intro j _
+        ring
+      _ = 0 := by rw [q i hi,mul_zero]
+
+
+omit [Fintype J] in
+lemma fractional (pos : 0 ≤ B) (col : ∀ j, ∑ i, |A i j| ≤ B)
+    (S : Finset J) (x : J → ℝ) (hx : ∀ j ∈ S, |x j| < 1) :
+    ∃ y : J → ℝ, (∀ j ∈ S, |y j| = 1) ∧ ∀ i, |Floating.err A S x y i| ≤ 2*B := by
+  classical
+  induction S using Finset.strongInductionOn generalizing x with
+  | _ S ih =>
+    by_cases ne : S.Nonempty
+    case neg =>
+      rw [not_nonempty_iff_eq_empty.mp ne]
+      exact ⟨x,by simp,fun i => by simp [Floating.err]; linarith⟩
+    obtain ⟨z,hz,⟨k,hk,ek⟩,e⟩ := Three.move A B S (small A B col S ne) x hx
+    let T := S.filter fun j => |z j| < 1
+    have st : T ⊂ S := by
+      refine ⟨filter_subset _ _,fun g => ?_⟩
+      exact (mem_filter.mp (g hk)).2.ne ek
+    obtain ⟨w,p,q⟩ := ih T st z (fun _ m => (mem_filter.mp m).2)
+    let y := fun j => if j ∈ T then w j else z j
+    have hy : ∀ j ∈ S, |y j| = 1 := by
+      intro j hj
+      unfold y
+      split
+      next a => exact p j a
+      next a => exact le_antisymm (hz j hj) (le_of_not_gt (fun t => a (mem_filter.mpr ⟨hj,t⟩)))
+    refine ⟨y,hy,fun i => ?_⟩
+    by_cases d : i ∈ live A B S
+    · have eq : Floating.err A S x y i = Floating.err A T z w i := by
+        calc
+          _ = Floating.err A S z y i + ∑ j ∈ S, A i j * (z j - x j) := by
+            unfold Floating.err
+            rw [← sum_add_distrib]
+            apply sum_congr rfl
+            intro j _
+            ring
+          _ = Floating.err A S z y i := by rw [e i d,add_zero]
+          _ = Floating.err A T z y i := by
+            symm
+            apply sum_subset st.1
+            intro j _ n
+            simp [y,n]
+          _ = Floating.err A T z w i := sum_congr rfl fun j m => by simp [y,m]
+      rw [eq]
+      exact q i
+    · have m : ∑ j ∈ S, |A i j| ≤ B := le_of_not_gt fun h => d (mem_filter.mpr ⟨mem_univ _,h⟩)
+      unfold Floating.err
+      apply (abs_sum_le_sum_abs _ _).trans
+      calc
+        _ ≤ ∑ j ∈ S, 2*|A i j| := by
+          apply sum_le_sum
+          intro j hj
+          rw [abs_mul,mul_comm]
+          exact mul_le_mul_of_nonneg_right ((abs_sub _ _).trans (by linarith [hy j hj,hx j hj])) (abs_nonneg _)
+        _ ≤ 2*B := by rw [← mul_sum]; linarith
+
+theorem arbitrary (pos : 0 ≤ B) (sq : B^2 = 3)
+    (sp : ∀ j, #{i | A i j ≠ 0} ≤ 3) (unit : ∀ j, ∑ i, (A i j)^2 ≤ 1) :
+    ∃ y : J → ℝ, (∀ j, |y j| = 1) ∧ ∀ i, |∑ j, A i j*y j| ≤ 2*B := by
+  have col := fun j => budget B (fun i => A i j) pos sq (sp j) (unit j)
+  obtain ⟨y,h,g⟩ := fractional A B pos col univ (fun _ => 0) (by simp)
+  exact ⟨y,fun j => h j (mem_univ _),fun i => by simpa [Floating.Floating.err] using g i⟩
+
 end
 end Three
 #print axioms Three.cancel
 #print axioms Three.signing
 #print axioms Three.degreeThree
+#print axioms Three.planeUnit
+#print axioms Three.planeLower
+#print axioms Three.obstruction
+#print axioms Three.arbitrary
