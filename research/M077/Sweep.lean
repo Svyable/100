@@ -210,7 +210,7 @@ lemma sweep (A : I → J → ℝ) (u : J → ℝ) (B : ℝ) (pos : 0 ≤ B)
         rcases lt_or_gt_of_ne nlt with h|h
         · simp [F,z,lt,d,h,mul_neg_iff,mul_pos_iff,not_lt.mpr h.le,
             (sign l).1,(sign l).2,sub_pos,sub_neg]
-        · simp [F,z,lt,d,h,not_lt.mpr h.le,mul_neg_iff,mul_pos_iff,(sign l).1,(sign l).2,sub_pos,sub_neg]
+        · simp [F,z,lt,d,h,not_lt.mpr h.le,mul_neg_iff,(sign l).1,(sign l).2,sub_pos,sub_neg]
       exact ⟨⟨x,hx,(rel x hx f.ne).1.mp f⟩,
         ⟨x',hx',(rel x' hx' (neg_neg_iff_pos.mp f').ne').2.mp (neg_neg_iff_pos.mp f')⟩⟩
     · rw [splitSum]
@@ -221,6 +221,86 @@ lemma sweep (A : I → J → ℝ) (u : J → ℝ) (B : ℝ) (pos : 0 ≤ B)
       rw [a,f,← add_assoc]
       exact hyu
 
+variable [Fintype I] [Fintype J]
+
+theorem oneHub (A : I → J → ℝ) (B : ℝ) (pos : 0 ≤ B)
+    (col : ∀ j, ∑ i, |A i j| ≤ B) (p : I)
+    (tail : ∀ i, i ≠ p → Three.Tail (A i) B) :
+    ∃ y : J → ℝ, (∀ j, |y j| = 1) ∧ ∀ i, |∑ j, A i j*y j| ≤ B := by
+  classical
+  let C := fun i j => if i = p then (0 : ℝ) else Three.core (A i) B j
+  have le : ∀ i j, |C i j| ≤ |A i j| := by
+    intro i j
+    unfold C Three.core
+    split
+    · simp
+    split <;> simp
+  have c : ∀ j, ∑ i, |C i j| ≤ B := fun j =>
+    (sum_le_sum (fun i _ => le i j)).trans (col j)
+  let D := Three.live C B univ
+  obtain ⟨w,hw,g⟩ := Three.cancel C B pos c univ
+  have start : ∃ x : J → ℝ, (∀ j, |x j| = 1) ∧
+      (∀ i ∈ D, Both univ (fun j => C i j*x j)) ∧ 0 ≤ ∑ j, A p j*x j := by
+    rcases le_total 0 (∑ j, A p j*w j) with t|t
+    · exact ⟨w,hw,g,t⟩
+    refine ⟨fun j => -w j,fun j => by simp [hw],?_,by simpa [mul_neg,sum_neg_distrib] using t⟩
+    intro i hi
+    obtain ⟨⟨j,hj,a⟩,⟨k,hk,b⟩⟩ := g i hi
+    exact ⟨⟨k,hk,by simpa using b⟩,⟨j,hj,by simpa using a⟩⟩
+  obtain ⟨x,hx,q,t⟩ := start
+  let M := fun i j => C i j*x j
+  let u := fun j => A p j*x j
+  have h : ∀ j ∈ (univ : Finset J), |u j| + ∑ i ∈ D, |M i j| ≤ B := by
+    intro j _
+    have sub : D ⊆ univ.erase p := by
+      intro i hi
+      refine mem_erase.mpr ⟨?_,mem_univ _⟩
+      intro e
+      subst i
+      have z : B < ∑ j, |C p j| := (mem_filter.mp hi).2
+      simp [C] at z
+      exact pos.not_gt z
+    simp only [u,M,abs_mul,hx,mul_one]
+    apply le_trans _ (col j)
+    rw [← add_sum_erase univ (fun i => |A i j|) (mem_univ p)]
+    exact add_le_add le_rfl ((sum_le_sum (fun i _ => le i j)).trans
+      (sum_le_sum_of_subset_of_nonneg sub (fun _ _ _ => abs_nonneg _)))
+  have big : ∀ i ∈ D, B < ∑ j, |M i j| := by
+    intro i hi
+    simp only [M,abs_mul,hx,mul_one]
+    exact (mem_filter.mp hi).2
+  obtain ⟨v,hv,m,s⟩ := sweep M u B pos D univ 0 h big q (by simpa [u] using t) (by simpa [u] using t)
+  let y := fun j => x j*v j
+  have hy : ∀ j, |y j| = 1 := fun j => by simp [y,abs_mul,hx,hv]
+  refine ⟨y,hy,fun i => ?_⟩
+  by_cases e : i = p
+  · simpa only [e,zero_add,u,y,mul_assoc] using s
+  by_cases z : (∑ j, |A i j|) ≤ B
+  · apply (abs_sum_le_sum_abs _ _).trans
+    simp only [abs_mul,hy,mul_one]
+    exact z
+  have di : i ∈ D := mem_filter.mpr ⟨mem_univ _,by
+    simpa [C,e] using Three.retain B (A i) (tail i e) (lt_of_not_ge z)⟩
+  obtain ⟨⟨j,_,a⟩,⟨k,_,b⟩⟩ := m i di
+  simp only [M,C,e,ite_false,mul_assoc] at a b
+  refine abs_le.mpr ⟨?_,Three.boundOne B _ y hy ⟨j,a⟩⟩
+  have n := Three.boundOne B (A i) (fun j => -y j) (by intro j; simp [hy])
+    ⟨k,by rw [mul_neg]; exact neg_neg_of_pos b⟩
+  simp only [mul_neg,sum_neg_distrib] at n
+  linarith
+
+theorem komlos (A : I → J → ℝ) (B : ℝ) (pos : 0 ≤ B) (sq : B^2 = 3)
+    (sp : ∀ j, #{i | A i j ≠ 0} ≤ 3) (unit : ∀ j, ∑ i, (A i j)^2 ≤ 1)
+    (p : I) (rows : ∀ i, i ≠ p → #{j | A i j ≠ 0} ≤ 3) :
+    ∃ y : J → ℝ, (∀ j, |y j| = 1) ∧ ∀ i, |∑ j, A i j*y j| ≤ B := by
+  have col := fun j => Three.budget B (fun i => A i j) pos sq (sp j) (unit j)
+  apply oneHub A B pos col p
+  intro i n
+  exact Three.short B _ pos (fun j => (single_le_sum (f := fun r => |A r j|)
+    (fun _ _ => abs_nonneg _) (mem_univ i)).trans (col j)) (rows i n)
+
 end
 end Sweep
 #print axioms Sweep.sweep
+#print axioms Sweep.oneHub
+#print axioms Sweep.komlos
