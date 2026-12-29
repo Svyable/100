@@ -27,6 +27,12 @@ jobs:
       - name: Compile and replay
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
-          for m in Theta Hub Floating Three Parity Target Carrier Column Four Mesh; do
-            lean -DwarningAsError=true -o "$m.olean" "$m.lean"
+          for m in Theta Hub Floating Three Parity Target Carrier Column Four Mesh Verify Tile; do
+            if ! lean -DwarningAsError=true -o "$m.olean" "$m.lean"; then
+              cat Mesh.lean > All.lean
+              grep -v '^import ' Verify.lean >> All.lean
+              grep -v '^import ' Tile.lean >> All.lean
+              lean -DwarningAsError=true All.lean
+              exit 1
+            fi
           done

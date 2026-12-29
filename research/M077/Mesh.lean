@@ -153,7 +153,7 @@ lemma column (h : G.Cert D N) (j : Fin C) :
       exact sum_congr rfl fun i hi => (hf i hi).2
     _ ≤ ∑ k, (G.cap j k : ℝ)^2 / (D : ℝ)^2 :=
       sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => div_nonneg (sq_nonneg _) (sq_nonneg _))
-    _ ≤ 1 := by rw [← sum_div]; exact (div_le_one (sq_pos_of_pos p)).mpr bd
+    _ ≤ 1 := by simp_rw [div_eq_mul_inv]; rw [← sum_mul,← div_eq_mul_inv]; exact (div_le_one (sq_pos_of_pos p)).mpr bd
 
 lemma lower (h : G.Cert D N) {R' : ℝ} (u : Works R') : (N : ℝ) / D ≤ R' := by
   obtain ⟨s,g⟩ := u (Fin R) (Fin C) (G.A D) (fun j => (G.column h j).1) (fun j => (G.column h j).2)
@@ -166,11 +166,14 @@ lemma lower (h : G.Cert D N) {R' : ℝ} (u : Works R') : (N : ℝ) / D ≤ R' :=
         apply sum_congr rfl
         intro j _
         cases t : s j <;> simp [A,spin,← sum_neg_distrib]
+        apply sum_congr rfl
+        intro k _
+        split <;> simp
       _ = ∑ k, G.entry D (i,k)*spin (s (G.addr (i,k))) := by
         rw [sum_comm]
         simp
       _ = _ := by
-        rw [mul_sum,sum_div]
+        rw [mul_sum,div_eq_mul_inv,sum_mul]
         apply sum_congr rfl
         intro k _
         have z : G.signAt s (i,k) = b := q k
