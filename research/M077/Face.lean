@@ -107,7 +107,7 @@ lemma impossible (S : Finset J) (x : J → Bool) (fail : ∀ y, ∃ i, B < |load
     (s : J → Bool) (good : ∀ i ∈ paired A B S x, Mixed A S s i) : False := by
   classical
   let y := fun j => if j ∈ S then s j else x j
-  have hy : ∀ j, j ∉ S → y j = x j := fun j h => if_neg h
+  have hy : ∀ j, j ∉ S → y j = x j := fun j h => ite_eq_right h
   obtain ⟨i,hi⟩ := fail y
   have u : (i,true) ∈ labels A B S x := by
     rcases lt_abs.mp hi with p|p
@@ -124,14 +124,14 @@ lemma impossible (S : Finset J) (x : J → Bool) (fail : ∀ y, ∃ i, B < |load
     have nz : A i j ≠ 0 := by intro t; simp [t,term] at a
     apply (tight i h j hj nz).not_gt
     apply omitOne A B S y z i (fun r n => (hy r n).trans (hz r n).symm) p q j hj
-    simp only [y,if_pos hj]
+    simp only [y,ite_eq_left hj]
     unfold term at a ⊢
     cases t : s j <;> cases z j <;> simp [t] at a ⊢ <;> linarith
   · obtain ⟨z,hz,q⟩ := (mem _ _ _ _ _).mp u
     have nz : A i k ≠ 0 := by intro t; simp [t,term] at b
     apply (tight i h k hk nz).not_gt
     apply omitOne A B S z y i (fun r n => (hz r n).trans (hy r n).symm) q (by linarith) k hk
-    simp only [y,if_pos hk]
+    simp only [y,ite_eq_left hk]
     unfold term at b ⊢
     cases t : s k <;> cases z k <;> simp [t] at b ⊢ <;> linarith
 end Cube
