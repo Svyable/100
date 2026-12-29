@@ -27,6 +27,18 @@ jobs:
       - name: Compile and replay
         run: |
           export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
-          for m in Theta Hub Floating Three Parity Target Carrier Column Four Face; do
-            lean -j2 -DwarningAsError=true -o "$m.olean" "$m.lean"
+          for m in Theta Hub Floating Three Parity Target Carrier Column Four Face Gap; do
+            if ! lean -j2 -DwarningAsError=true -o "$m.olean" "$m.lean"; then
+              if [ "$m" = Face ]; then
+                cat Face.lean > All.lean
+                grep -v '^import ' Gap.lean >> All.lean
+                lean -j2 -DwarningAsError=true All.lean
+              fi
+              exit 1
+            fi
           done
+          lean -j2 --run FreshGap.lean Four Face Gap
+      - name: Empty environment replay
+        run: |
+          export LEAN_PATH=".:$(lake env printenv LEAN_PATH)"
+          lean -j2 --run FreshGap.lean --fresh
