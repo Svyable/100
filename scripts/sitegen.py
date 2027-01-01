@@ -352,6 +352,7 @@ def layout(site, page, title, description, body, active="", head_extra="", jsonl
 <meta name="twitter:image:alt" content="100 title against an abstract constellation of geometric nodes and open question marks.">
 <meta name="twitter:title" content="{E(full_title)}">
 <meta name="twitter:description" content="{E(description)}">""" if page == "index.html" else '<meta name="twitter:card" content="summary">'
+    footer_project_links = f'<nav class="project-links" aria-label="Project links"><a href="{REPO}" rel="noopener noreferrer">Source</a><a href="https://github.com/Svyable" rel="noopener noreferrer">Sven Hardy Benson</a><a href="https://svyable.github.io/LibLib/galaxy/" rel="noopener noreferrer">Explore the Svyable galaxy</a></nav>' if page == "index.html" else f'<a href="{REPO}" rel="noopener noreferrer">Repository ↗</a>'
     return f"""<!doctype html>
 <html lang="en" data-root="{root}">
 <head>
@@ -402,7 +403,7 @@ def layout(site, page, title, description, body, active="", head_extra="", jsonl
   <div><span class="footer-mark">100.</span><span>A public research index by Svyable.<br>Proofs over promises.</span></div>
   <div class="footer-links">
     <a href="{root}start/">Start here</a><a href="{root}atlas/">Atlas</a><a href="{root}library/">Library</a><a href="{root}api/">Data &amp; API</a><a href="{root}api/agent.json">For agents</a><a href="{root}feed.xml">Atom feed</a>
-    <a href="{REPO}" rel="noopener noreferrer">Repository ↗</a><a href="{REPO}/issues" rel="noopener noreferrer">Research issues ↗</a>
+    {footer_project_links}<a href="{REPO}/issues" rel="noopener noreferrer">Research issues ↗</a>
   </div>
   <small>Generated from the validated ledgers · data as of {E(site.updated)} · no tracking, no external scripts</small>
 </footer>

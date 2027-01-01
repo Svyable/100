@@ -662,3 +662,8 @@ td a,th a{text-decoration:underline;text-underline-offset:3px}
 .lamport-worklinks{border-top:1px solid var(--line);padding-top:16px}
 @media(max-width:760px){.lamport-group-header{display:block}.lamport-group-header .chip{margin-top:9px}.lamport-controls{padding:14px}.lamport-graph{gap:22px 36px;min-width:var(--lamport-min-width)}}
 @media print{.lamport-graph-scroll{overflow:visible}.lamport-controls{display:none}.lamport-group[hidden]{display:block!important}.lamport-node{break-inside:avoid}.lamport-audit{break-inside:avoid}}
+
+/* Compact, keyboard-accessible project links. */
+footer .project-links{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:0 1rem;max-width:100%;min-width:0;margin:0;padding:0;font-size:inherit}
+footer .project-links a{display:inline-flex;align-items:center;min-height:44px;padding:.2rem 0;color:inherit;text-decoration:underline;text-underline-offset:.18em}
+footer .project-links a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
