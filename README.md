@@ -173,3 +173,7 @@ When changing scores or evidence states, include a dated source and a reason in 
 Every problem has an editorial computational `modality` (finitely refutable, finite parameter, existence family, asymptotic, structural), and [data/engine_roadmap.json](data/engine_roadmap.json) names the engine still needed for each computable problem without a probe. A passing probe certifies a finite range only. Exit code 3 from the lab means a confirmed violation inside known mathematics, which almost certainly indicates a bug; it never adds anything to Solved.
 
 The scheduled GitHub workflow reproduces existing finite baselines weekly when GitHub Actions scheduling is enabled. It also reruns every lab probe at deep level. It does not invent proofs or check the changing research literature on its own.
+
+## License
+
+Original work in this repository is licensed under the [Apache License, Version 2.0](LICENSE). Third-party material keeps its own terms, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
