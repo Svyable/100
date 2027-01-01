@@ -342,6 +342,16 @@ def layout(site, page, title, description, body, active="", head_extra="", jsonl
         '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>"
         for obj in (jsonld or []))
     full_title = title if title.startswith("100") else f"{title} · 100"
+    social_card = f"""<meta property="og:image" content="https://svyable.github.io/100/assets/share-card-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="100 title against an abstract constellation of geometric nodes and open question marks.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://svyable.github.io/100/assets/share-card-v1.png">
+<meta name="twitter:image:alt" content="100 title against an abstract constellation of geometric nodes and open question marks.">
+<meta name="twitter:title" content="{E(full_title)}">
+<meta name="twitter:description" content="{E(description)}">""" if page == "index.html" else '<meta name="twitter:card" content="summary">'
     return f"""<!doctype html>
 <html lang="en" data-root="{root}">
 <head>
@@ -358,7 +368,7 @@ def layout(site, page, title, description, body, active="", head_extra="", jsonl
 <meta property="og:title" content="{E(full_title)}">
 <meta property="og:description" content="{E(description)}">
 <meta property="og:url" content="{E(canonical)}">
-<meta name="twitter:card" content="summary">
+{social_card}
 <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg">
 <link rel="stylesheet" href="{root}assets/style.css">
 <link rel="alternate" type="application/atom+xml" title="100 — research updates" href="{root}feed.xml">
