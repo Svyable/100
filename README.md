@@ -176,4 +176,4 @@ The scheduled GitHub workflow reproduces existing finite baselines weekly when G
 
 ## License
 
-Original work in this repository is licensed under the [Apache License, Version 2.0](LICENSE). Third-party material keeps its own terms, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+Original work in this repository is licensed under the [Apache License, Version 2.0](LICENSE). The license does not cover `data/reference/r55_42some.g6`, which is from Brendan McKay's [Ramsey graph data](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html) and is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
